@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Battle Royale India</title>
+<style>
+body{margin:0;overflow:hidden;font-family:Arial}
+#hud{position:fixed;top:10px;left:10px;color:white;background:#0009;padding:12px;z-index:2}
+#controls{position:fixed;bottom:20px;left:15px;display:grid;grid-template-columns:55px 55px 55px;gap:5px;z-index:3}
+button{height:55px;background:#123;color:white;border:2px solid cyan;border-radius:12px;font-size:20px}
+#fire{position:fixed;bottom:35px;right:20px;border-radius:50%;width:75px;height:75px;background:#c22;z-index:3}
+</style>
+</head>
+<body>
+<div id="hud">BATTLE ROYALE INDIA<br>Players: 1/50<br>Health: 100</div>
+<div id="controls">
+<button style="grid-column:2" onclick="move(0,-1)">⬆</button>
+<button onclick="move(-1,0)">⬅</button>
+<button onclick="move(0,1)">⬇</button>
+<button onclick="move(1,0)">➡</button>
+</div>
+<button id="fire" onclick="shoot()">FIRE</button>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x446633,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(10,20,10);
+scene.add(sun);
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(150,150),
+new THREE.MeshStandardMaterial({color:0x478b43}));
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+
+const player=new THREE.Group();
+const body=new THREE.Mesh(
+new THREE.CapsuleGeometry(.45,1,4,8),
+new THREE.MeshStandardMaterial({color:0x00ffff}));
+body.position.y=1;
+player.add(body);
+scene.add(player);
+
+for(let i=0;i<35;i++){
+const tree=new THREE.Group();
+const trunk=new THREE.Mesh(
+new THREE.CylinderGeometry(.2,.3,2),
+new THREE.MeshStandardMaterial({color:0x704020}));
+trunk.position.y=1;
+tree.add(trunk);
+const leaves=new THREE.Mesh(
+new THREE.ConeGeometry(1.2,3,7),
+new THREE.MeshStandardMaterial({color:0x176b32}));
+leaves.position.y=3;
+tree.add(leaves);
+tree.position.set(Math.random()*100-50,0,Math.random()*100-50);
+scene.add(tree);
+}
+
+window.move=(x,z)=>{
+player.position.x+=x*.8;
+player.position.z+=z*.8;
+};
+
+window.shoot=()=>{
+const bullet=new THREE.Mesh(
+new THREE.SphereGeometry(.15),
+new THREE.MeshBasicMaterial({color:0xffff00}));
+bullet.position.set(player.position.x,1,player.position.z-1);
+scene.add(bullet);
+setTimeout(()=>scene.remove(bullet),500);
+};
+
+function animate(){
+requestAnimationFrame(animate);
+camera.position.set(player.position.x,5,player.position.z+8);
+camera.lookAt(player.position.x,1,player.position.z);
+renderer.render(scene,camera);
+}
+camera.position.set(0,5,8);
+animate();
+
+addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
